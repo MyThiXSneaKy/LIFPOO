@@ -1,0 +1,113 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package modele.plateau;
+
+
+
+import java.util.HashMap;
+import java.util.Observable;
+import modele.item.ItemShape;
+
+
+public class Plateau extends Observable implements Runnable {
+
+    public static final int SIZE_X = 16;
+    public static final int SIZE_Y = 16;
+
+
+    private HashMap<Case, Point> map = new HashMap<Case, Point>(); // permet de récupérer la position d'une case à partir de sa référence
+    private Case[][] grilleCases = new Case[SIZE_X][SIZE_Y]; // permet de récupérer une case à partir de ses coordonnées
+
+    public Plateau() {
+        initPlateauVide();
+        initGisements();
+    }
+
+    public Case[][] getCases() {
+        return grilleCases;
+    }
+
+    public Case getCase(Case source, Direction d) {
+        
+        Point p = map.get(source);
+        return caseALaPosition(new Point(p.x+d.dx, p.y+d.dy));
+
+
+    }
+
+    private void initPlateauVide() {
+
+        for (int x = 0; x < SIZE_X; x++) {
+            for (int y = 0; y < SIZE_Y; y++) {
+                grilleCases[x][y] = new Case(this);
+                map.put(grilleCases[x][y], new Point(x, y));
+            }
+
+        }
+
+    }
+
+    private void initGisements() {
+        java.util.Random rand = new java.util.Random();
+        String[] shapes = {"C-C-C-C-", "CrCrCrCr", "CbCbCbCb"};
+        for (int i = 0; i < 6; i++) {
+            int gx = rand.nextInt(SIZE_X - 2);
+            int gy = rand.nextInt(SIZE_Y - 2);
+            String shapeStr = shapes[rand.nextInt(shapes.length)];
+            for (int dx = 0; dx < 3; dx++) {
+                for (int dy = 0; dy < 3; dy++) {
+                    grilleCases[gx + dx][gy + dy].setGisement(new ItemShape(shapeStr));
+                }
+            }
+        }
+    }
+
+    public void setMachine(int x, int y, Machine m) {
+        grilleCases[x][y].setMachine(m);
+        setChanged();
+        notifyObservers();
+    }
+
+
+    /**
+     * Indique si p est contenu dans la grille
+     */
+    private boolean contenuDansGrille(Point p) {
+        return p.x >= 0 && p.x < SIZE_X && p.y >= 0 && p.y < SIZE_Y;
+    }
+
+    private Case caseALaPosition(Point p) {
+        Case retour = null;
+
+        if (contenuDansGrille(p)) {
+            retour = grilleCases[p.x][p.y];
+        }
+        return retour;
+    }
+
+
+    @Override
+    public void run() {
+        for (int x = 0; x < SIZE_X; x++) {
+            for (int y = 0; y < SIZE_Y; y++) {
+                Case c = grilleCases[x][y];
+                if (c.getMachine() != null) {
+                    c.getMachine().run();
+                }
+            }
+        }
+        for (int x = 0; x < SIZE_X; x++) {
+            for (int y = 0; y < SIZE_Y; y++) {
+                Case c = grilleCases[x][y];
+                if (c.getMachine() != null) {
+                    c.getMachine().endTick();
+                }
+            }
+        }
+        setChanged();
+        notifyObservers();
+    }
+}
