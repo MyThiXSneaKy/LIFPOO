@@ -52,13 +52,13 @@ public class Plateau extends Observable implements Runnable {
 
     private void initGisements() {
         java.util.Random rand = new java.util.Random();
-        String[] shapes = {"C-C-C-C-", "CrCrCrCr", "CbCbCbCb"};
-        for (int i = 0; i < 6; i++) {
+        String[] shapes = {"C-C-C-C-", "CrCbCrCb", "CbCbCbCb"};
+        for (int i = 0; i < 4; i++) {
             int gx = rand.nextInt(SIZE_X - 2);
             int gy = rand.nextInt(SIZE_Y - 2);
             String shapeStr = shapes[rand.nextInt(shapes.length)];
-            for (int dx = 0; dx < 3; dx++) {
-                for (int dy = 0; dy < 3; dy++) {
+            for (int dx = 0; dx < 2; dx++) {
+                for (int dy = 0; dy < 2; dy++) {
                     grilleCases[gx + dx][gy + dy].setGisement(new ItemShape(shapeStr));
                 }
             }
